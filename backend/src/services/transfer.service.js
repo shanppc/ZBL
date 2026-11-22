@@ -22,7 +22,8 @@ async function transfer(senderAccNum, receiverAccNum, amount, reference) {
     if (!transferAmount.isFinite() || !transferAmount.gt(0)) {
         throw new TransferError("Invalid transfer amount", 400);
     }
-
+    
+  try{
     return await prisma.$transaction(async (tx) => {
 
         // Lock both account rows in a consistent order.
@@ -154,6 +155,68 @@ async function transfer(senderAccNum, receiverAccNum, amount, reference) {
             }
         };
     });
+
+} catch (error) {
+    // Handle only duplicate reference errors
+    if (
+        error.code !== "P2002" ||
+        !error.meta?.target?.includes("reference")
+    ) {
+        throw error;
+    }
+
+    // Look up the transaction outside the failed transaction
+    const existingTx = await prisma.bankTransaction.findUnique({
+        where: { reference },
+        include: {
+            sourceAccount: {
+                select: {
+                    accountNumber: true,
+                    balance: true
+                }
+            },
+            destinationAccount: {
+                select: {
+                    accountNumber: true,
+                    balance: true
+                }
+            }
+        }
+    });
+
+    // No existing transaction found: rethrow original error
+    if (!existingTx) {
+        throw error;
+    }
+
+    // Check whether this is the exact same request
+    const isSameRequest =
+        existingTx.type === "TRANSFER" &&
+        existingTx.amount.eq(transferAmount) &&
+        existingTx.sourceAccount.accountNumber === senderAccNum &&
+        existingTx.destinationAccount.accountNumber === receiverAccNum;
+
+    // Same reference, different request
+    if (!isSameRequest) {
+        throw new TransferError(
+            "Reference already used for a different request  catch check",
+            409
+        );
+    }
+
+    // Same request: return the original transaction
+    return {
+        transaction: existingTx,
+        sender: {
+            accountNumber: existingTx.sourceAccount.accountNumber,
+            balance: existingTx.sourceAccount.balance
+        },
+        receiver: {
+            accountNumber: existingTx.destinationAccount.accountNumber,
+            balance: existingTx.destinationAccount.balance
+        }
+    };
+}
 }
 
 module.exports = { transfer };

@@ -1,4 +1,9 @@
-const { createAccount, getAccountByNumber, getAllAccounts , getAccountTransactions } = require("../services/account.service");
+const { 
+    createAccount,
+    getAccountByNumber,
+    getAllAccounts,
+    getAccountTransactions 
+} = require("../services/account.service");
 
 async function createBankAccount(req, res) {
     try {
