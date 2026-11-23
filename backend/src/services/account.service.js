@@ -1,10 +1,10 @@
 const prisma = require("../config/prisma");
 const { randomInt } = require("crypto");
 
-async function createAccount(customerId) {
+async function createAccount(customerId, db = prisma) {
 
     // is customer exists
-    const customer = await prisma.customer.findUnique({
+    const customer = await db.customer.findUnique({
         where: { id: customerId }
     });
 
@@ -20,7 +20,7 @@ async function createAccount(customerId) {
         );
 
         try {
-            const account = await prisma.account.create({
+            const account = await db.account.create({
                 data: {
                     accountNumber,
                     balance: 0,
