@@ -42,9 +42,12 @@ async function createAccount(customerId, db = prisma) {
     throw new Error("Could not generate a unique account number");
 }
 
-async function getAccountByNumber(accountNumber) {
+async function getAccountByNumber(accountNumber, customerId) {
     const account = await prisma.account.findUnique({
-        where: {accountNumber}
+        where: {
+            accountNumber,
+            customerId
+        }
     });
     return account;
 }
@@ -69,10 +72,11 @@ async function getAllAccounts(customerId) {
 }
 
 
-async function getAccountTransactions(accountNumber) {
+async function getAccountTransactions(accountNumber, customerId) {
     const account = await prisma.account.findUnique({
         where: {
-            accountNumber
+            accountNumber,
+            customerId
         },
         select: {
             id: true

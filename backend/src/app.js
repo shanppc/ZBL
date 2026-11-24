@@ -1,5 +1,7 @@
 const express = require("express");
 const app = express();
+const cookieParser = require("cookie-parser");
+
 const customerRoutes = require("./routes/customer.routes");
 const accountRoutes = require("./routes/account.routes");
 const transferRoutes = require("./routes/transfer.routes");
@@ -9,6 +11,7 @@ const offRampPayoutRoutes = require("./routes/offRampPayout.routes");
 
 // Middleware
 app.use(express.json());
+app.use(cookieParser());
 
 app.use("/api/customers", customerRoutes);
 app.use("/api/accounts", accountRoutes);

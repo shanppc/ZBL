@@ -1,10 +1,7 @@
 const prisma = require("../config/prisma");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
-const{ createCustomer, 
-        getAllCustomers, 
-        getCustomerById
-      } = require("../services/customer.service");
+const{ createCustomer} = require("../services/customer.service");
 
 async function registerCustomer(req, res) {
   try {
@@ -65,54 +62,6 @@ async function registerCustomer(req, res) {
       message: "Internal server error",
     });
   }
-}
-
-async function listCustomers(req, res) {
-  try {
-
-    const listOfCustomers = await getAllCustomers();
-
-    return res.status(200).json({
-      status: "success",
-      message: "Customers fetched successfully",
-      data: listOfCustomers
-    })
-
-  } catch(error) {
-    console.error("unexpected error", error)
-    return res.status(500).json({
-      status: "error",
-      message: "unexpected error"
-    });
-  }
- 
-}
-
-async function getCustomerWithId(req, res) {
-  try {
-    const id = req.params.id;
-    const customer = await getCustomerById(id);
-    if(!customer) {
-      return res.status(404).json({
-        status: "failed",
-        message: "customer does not exist!"
-      });
-    }
-    return res.status(200).json({
-      status: "success", 
-      message: "customer fetched successfuly",
-      data: customer
-    });
-
-  } catch(err){
-      console.error("unexpected error", err)
-    return res.status(500).json({
-      status: "error",
-      message: "unexpected error"
-    });
-
-  }  
-
 }
 
 async function loginCustomer(req, res) {
@@ -187,9 +136,56 @@ try{
 }
 }
 
+/* async function listCustomers(req, res) {
+  try {
+
+    const listOfCustomers = await getAllCustomers();
+
+    return res.status(200).json({
+      status: "success",
+      message: "Customers fetched successfully",
+      data: listOfCustomers
+    })
+
+  } catch(error) {
+    console.error("unexpected error", error)
+    return res.status(500).json({
+      status: "error",
+      message: "unexpected error"
+    });
+  }
+ 
+}
+
+async function getCustomerWithId(req, res) {
+  try {
+    const id = req.params.id;
+    const customer = await getCustomerById(id);
+    if(!customer) {
+      return res.status(404).json({
+        status: "failed",
+        message: "customer does not exist!"
+      });
+    }
+    return res.status(200).json({
+      status: "success", 
+      message: "customer fetched successfuly",
+      data: customer
+    });
+
+  } catch(err){
+      console.error("unexpected error", err)
+    return res.status(500).json({
+      status: "error",
+      message: "unexpected error"
+    });
+
+  }  
+
+} */
+
+
 module.exports = {
-  registerCustomer, 
-  listCustomers,
-  getCustomerWithId,
+  registerCustomer,
   loginCustomer
 };

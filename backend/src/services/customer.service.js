@@ -35,7 +35,7 @@ async function createCustomer(fullName, email, password) {
   });
 }
 
-async function getAllCustomers() {
+/* async function getAllCustomers() {
   return prisma.customer.findMany({
     select: {
       id: true,
@@ -57,10 +57,8 @@ async function getCustomerById(id) {
       }
     });
     return customer;
-}
+} */
 
 module.exports = {
-  createCustomer, 
-  getAllCustomers, 
-  getCustomerById
+  createCustomer,
 };
