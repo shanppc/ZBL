@@ -116,43 +116,75 @@ async function getCustomerWithId(req, res) {
 }
 
 async function loginCustomer(req, res) {
+try{ 
   const {email, password} = req.body;
 
+  if (typeof email !== "string" || !email.trim()) {
+    return res.status(400).json({
+      message: "Valid email is required"
+    });
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if ( typeof password !== "string" ||
+      password.length < 8) {
+      return res.status(400).json({
+      status: "error",
+      message: "Password must be at least 8 characters long"
+    });
+  }
+
   const customer = await prisma.customer.findUnique({
-    where:{email: email}
+    where: {email: normalizedEmail}
   });
 
-  if(!customer) {
-    return res.status(422).json({ 
-      message: "invalid Credential" 
-    });
-  }
-
-  const isPasswordVaild = await bcrypt.compare(password, customer.passwordHash);
-
-  if(!isPasswordVaild){
+  if (!customer) {
     return res.status(401).json({
-      message: "invalid password"
+    message: "Invalid email or password"
     });
   }
 
-  const token = jwt.sign({
-    id: customer.id,
-    role: customer.role
-  }, process.env.JWT_SECRET);
+  const isPasswordValid = await bcrypt.compare(
+    password,
+    customer.passwordHash
+  );
 
-  res.cookie("token", token);
+  if (!isPasswordValid) {
+    return res.status(401).json({
+    message: "Invalid email or password"
+    });
+  }
 
-res.status(200).json({
+  const token = jwt.sign(
+    { role: customer.role },
+    process.env.JWT_SECRET,
+    {
+      subject: customer.id,
+      expiresIn: "15m",
+      algorithm: "HS256"
+    }
+  );
+
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    maxAge: 15 * 60 * 1000
+  });
+
+  res.status(200).json({
         message: "Successfuly logned in",
         user: {
-            id: customer._id,
+            id: customer.id,
             name: customer.fullName,
             email: customer.email,
             role: customer.role
-        }
-    });
-
+    }
+  });
+}catch(error) {
+  console.error(error);
+  return res.status(500).json({message: "unexpected error"})
+}
 }
 
 module.exports = {
