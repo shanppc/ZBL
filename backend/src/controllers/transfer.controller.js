@@ -62,7 +62,8 @@ async function createTransfer(req, res) {
             senderAccountNumber,
             receiverAccountNumber,
             amount,
-            reference
+            reference,
+            req.customer.id
         );
 
         return res.status(201).json({

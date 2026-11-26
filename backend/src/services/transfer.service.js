@@ -1,14 +1,8 @@
 const prisma = require("../config/prisma");
 const { Prisma } = require("@prisma/client");
+const {TransferError} = require("../error/transfer.error");
 
-class TransferError extends Error {
-    constructor(message, statusCode) {
-        super(message);
-        this.statusCode = statusCode;
-    }
-}
-
-async function transfer(senderAccNum, receiverAccNum, amount, reference) {
+async function transfer(senderAccNum, receiverAccNum, amount, reference, customerId) {
 
     if (senderAccNum === receiverAccNum) {
         throw new TransferError(
@@ -28,7 +22,7 @@ async function transfer(senderAccNum, receiverAccNum, amount, reference) {
 
         // Lock both account rows in a consistent order.
         const accounts = await tx.$queryRaw`
-            SELECT "id", "accountNumber", "balance", "isActive"
+            SELECT "id", "accountNumber", "balance", "isActive" , "customerId"
             FROM "Account"
             WHERE "accountNumber" IN (${senderAccNum}, ${receiverAccNum})
             ORDER BY "accountNumber" ASC
@@ -45,6 +39,10 @@ async function transfer(senderAccNum, receiverAccNum, amount, reference) {
 
         if (!sender || !receiver) {
             throw new TransferError("Account not found", 404);
+        }
+
+        if (sender.customerId !== customerId) {
+            throw new TransferError("Sender account not found", 404);
         }
 
         if (!sender.isActive || !receiver.isActive) {
@@ -199,7 +197,7 @@ async function transfer(senderAccNum, receiverAccNum, amount, reference) {
     // Same reference, different request
     if (!isSameRequest) {
         throw new TransferError(
-            "Reference already used for a different request  catch check",
+            "Reference already used for a different request",
             409
         );
     }

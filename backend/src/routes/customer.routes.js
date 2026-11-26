@@ -8,9 +8,10 @@ const {
 
 const { authCustomer } = require("../middlewares/auth.middleware");
 
-router.post("/", registerCustomer);
+router.post("/signup", registerCustomer);
 router.post("/login", loginCustomer);
 
+// Test Api // Temp api
 router.get("/profile", authCustomer, (req, res) => {
     res.status(200).json({
         message: "Authentication successful",
