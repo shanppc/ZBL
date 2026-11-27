@@ -7,10 +7,9 @@ This document describes the API contracts, authentication requirements, and inte
 ## 1. Base URL
 
 ```text
-http://localhost:<PORT>
+https://zbl.onrender.com/
 ```
 
-Replace the URL with the deployed ZBL server URL in production.
 
 All request and response bodies use JSON.
 
