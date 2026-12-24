@@ -129,5 +129,31 @@ async function getAccountTransactions(accountNumber, customerId) {
     }));
 }
 
+async function verifyAccountForInternal(accountNumber) {
+    const account = await prisma.account.findUnique({
+        where: { accountNumber },
+        select: {
+            accountNumber: true,
+            isActive: true,
+            customerId: true
+        }
+    });
 
-module.exports = { createAccount, getAccountByNumber, getAllAccounts, getAccountTransactions};
+    if (!account) return null;
+
+    return {
+        accountNumber: account.accountNumber,
+        isActive: account.isActive,
+        isCustomerAccount: account.customerId !== null,
+        isEligible: account.isActive && account.customerId !== null
+    };
+}
+
+
+module.exports = { 
+    createAccount,
+    getAccountByNumber, 
+    getAllAccounts, 
+    getAccountTransactions,
+    verifyAccountForInternal
+};
