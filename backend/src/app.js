@@ -8,6 +8,7 @@ const transferRoutes = require("./routes/transfer.routes");
 const depositRoutes = require("./routes/deposit.routes");
 const offRampPayoutRoutes = require("./routes/offRampPayout.routes");
 const internalRoutes = require("./routes/internal.routes");
+const accountLinkRoutes = require("./routes/account-link.routes");
 
 
 // Middleware
@@ -20,5 +21,6 @@ app.use("/api/transfer", transferRoutes);
 app.use("/api/v1/deposits", depositRoutes);
 app.use("/api/v1/payouts", offRampPayoutRoutes);
 app.use("/api/v1/internal", internalRoutes);
+app.use("/api/v1/account-link", accountLinkRoutes);
 
 module.exports = app;
