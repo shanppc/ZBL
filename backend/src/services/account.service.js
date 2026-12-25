@@ -129,6 +129,7 @@ async function getAccountTransactions(accountNumber, customerId) {
     }));
 }
 
+// For only internal //
 async function verifyAccountForInternal(accountNumber) {
     const account = await prisma.account.findUnique({
         where: { accountNumber },
@@ -149,11 +150,47 @@ async function verifyAccountForInternal(accountNumber) {
     };
 }
 
+async function verifyTransactionForInternal(reference) {
+    const transaction = await prisma.bankTransaction.findUnique({
+        where: { reference },
+        select: {
+            reference: true,
+            type: true,
+            status: true,
+            amount: true,
+            createdAt: true,
+            sourceAccount: {
+                select: {
+                    accountNumber: true
+                }
+            },
+            destinationAccount: {
+                select: {
+                    accountNumber: true
+                }
+            }
+        }
+    });
+
+    if (!transaction) return null;
+
+    return {
+        reference: transaction.reference,
+        type: transaction.type,
+        status: transaction.status,
+        amount: transaction.amount.toString(),
+        sourceAccountNumber: transaction.sourceAccount.accountNumber,
+        destinationAccountNumber: transaction.destinationAccount.accountNumber,
+        createdAt: transaction.createdAt
+    };
+}
+
 
 module.exports = { 
     createAccount,
     getAccountByNumber, 
     getAllAccounts, 
     getAccountTransactions,
-    verifyAccountForInternal
+    verifyAccountForInternal,
+    verifyTransactionForInternal
 };

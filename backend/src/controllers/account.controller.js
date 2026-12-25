@@ -2,7 +2,8 @@ const {
     getAccountByNumber,
     getAllAccounts,
     getAccountTransactions,
-    verifyAccountForInternal
+    verifyAccountForInternal,
+    verifyTransactionForInternal
 } = require("../services/account.service");
 
 async function getAccountWithNumber(req, res) {
@@ -107,6 +108,7 @@ async function getTxns(req, res) {
     }
 }
 
+// only for internal //
 async function getAccountToVerify(req, res) {
 try{
     const accountNumber = req.params.accountNumber;
@@ -133,6 +135,34 @@ try{
     });
 }
 
+}
+
+async function getTransactionToVerify(req, res) {
+    try {
+
+        const reference = req.params.reference;
+
+        const tx = await verifyTransactionForInternal(reference);
+
+        if(!tx) {
+           return res.status(404).json({
+                status: "falied",
+                message: "tx not found"
+            });
+        }
+
+        return res.status(200).json({
+            status: "success",
+            message: "Tx fetched successfuly",
+            tx
+        });
+
+    }catch(error){
+        res.status(500).json({
+            status: "error",
+            message: "internal server error"
+        });
+    }
 }
 
 /* async function createBankAccount(req, res) {
@@ -180,5 +210,6 @@ module.exports = {
     getAccountWithNumber, 
     AllAccounts, 
     getTxns,
-    getAccountToVerify
+    getAccountToVerify,
+    getTransactionToVerify
 };
