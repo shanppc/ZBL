@@ -21,6 +21,6 @@ app.use("/api/transfer", transferRoutes);
 app.use("/api/v1/deposits", depositRoutes);
 app.use("/api/v1/payouts", offRampPayoutRoutes);
 app.use("/api/v1/internal", internalRoutes);
-app.use("/api/v1/internal/account-link", accountLinkRoutes);
+app.use("/api/v1/account-link", accountLinkRoutes);
 
 module.exports = app;
