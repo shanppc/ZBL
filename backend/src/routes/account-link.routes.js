@@ -7,11 +7,12 @@ verifyAccountLinkToken
 } = require("../controllers/account-link.controller");
 
 const { authCustomer } = require("../middlewares/auth.middleware");
+const {apiKeyAuth} = require("../middlewares/apiKey.middleware");
 
-// All account routes require customer authentication
-router.use(authCustomer);
+// Customer route
+router.post("/token", authCustomer, issueAccountLinkToken);
 
-router.post("/token", issueAccountLinkToken);
-router.post("/verify", verifyAccountLinkToken);
+// internal server-to-server routes
+router.post("/verify",apiKeyAuth, verifyAccountLinkToken);
 
 module.exports = router;
